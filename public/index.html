@@ -29,7 +29,7 @@ h2{font-size:calc(20px*var(--z));font-weight:700;color:var(--mu);margin-bottom:1
 .tst{font-size:.5em;color:var(--hi);margin-left:.6em}
 .tools{margin-left:auto;align-self:flex-start;display:flex;gap:10px}
 .tools button{font-size:calc(16px*min(var(--z),1.6))}
-#gear,#nbtn{background:none;border:1px solid var(--line);color:var(--mu);border-radius:12px;padding:10px 14px;font:inherit;white-space:nowrap}
+#gear,#nbtn,#alarmBtn{background:none;border:1px solid var(--line);color:var(--mu);border-radius:12px;padding:10px 14px;font:inherit;white-space:nowrap}
 ul{list-style:none;padding:0;display:grid;gap:9px}
 li{display:flex;gap:14px;font-size:calc(22px*var(--z));line-height:1.3}
 li span:last-child{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
@@ -42,7 +42,7 @@ li.hol .ev,li.hol .ev b{color:var(--hol)}
 body.night{--bg:#000;--panel:#0a0705;--line:#1c130a;--tx:#855a2c;--mu:#52371d;--hi:#7a4f1e;--hol:#8a4a3c}
 body.night .dd.td{color:#a8742f}
 body.night .days div,body.night .pc{background:#000}
-body.night #gear,body.night #nbtn{opacity:.5}
+body.night #gear,body.night #nbtn,body.night #alarmBtn{opacity:.5}
 body.night .tst{color:var(--hi)}
 body.night dialog{--panel:#1a2533;--bg:#121a24;--line:#2a3a4d;--tx:#eaf0f5;--mu:#8fa3b5;--hi:#7fd1c7}
 .dd.td{color:#f0b97a;font-weight:700}
@@ -83,7 +83,7 @@ body.night .wx .ic,body.night .wi,body.night .rail-code-image{filter:brightness(
 .pc i{font-style:normal;color:var(--hi);font-size:calc(16px*var(--z));min-width:calc(36px*var(--z))}
 .off{font-size:calc(26px*var(--z));line-height:1.4;color:var(--mu)}
 dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(640px,94vw);max-height:92vh;overflow:auto}
-dialog::backdrop{background:#000a}
+dialog::backdrop{background:#000a}#alarmDlg{width:min(440px,94vw)}#alarmDlg form{display:grid;gap:4px}#alarmDlg h2{margin-bottom:4px}#alarmDlg .alarm-status{min-height:2.8em;background:var(--bg);color:var(--mu);border-radius:10px;padding:9px 11px;font-size:14px}#alarmDlg .alarm-status.error{color:var(--hol)}#alarmDlg .alarm-receiver{width:100%}#alarmUnlock,#alarmStop{position:fixed;z-index:9998;right:18px;bottom:18px;background:#c9233a;color:#fff;border:2px solid #fff;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;box-shadow:0 6px 24px #0008}
 label{display:block;font-size:14px;color:var(--mu);margin:12px 0 4px}
 input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
 textarea{height:70px}
@@ -126,7 +126,7 @@ main{gap:clamp(18px,2vw,24px)}
 section{padding:clamp(18px,1.8vw,24px) clamp(20px,2vw,28px);border-radius:20px}
 .clock{align-items:center;gap:12px clamp(24px,3vw,40px);padding:12px 10px 18px;min-height:clamp(112px,14vh,160px)}
 .tools{align-self:center;gap:12px}
-#gear,#nbtn{padding:12px 16px}
+#gear,#nbtn,#alarmBtn{padding:12px 16px}
 h2{margin-bottom:14px}
 .st{padding-top:20px;padding-bottom:22px}
 #st{gap:12px}
@@ -143,7 +143,7 @@ h2{margin-bottom:14px}
  section{padding:16px 18px}
  .clock{min-height:100px;padding:8px 4px 14px;gap:8px 18px}
  .tools{gap:8px}
- #gear,#nbtn{padding:9px 11px}
+ #gear,#nbtn,#alarmBtn{padding:9px 11px}
  #st{gap:10px}
  #st li{min-height:104px}
 }
@@ -156,7 +156,7 @@ h2{margin-bottom:14px}
 </head>
 <body>
 <main>
-  <section class="clock"><div id="time">--:--</div><div id="date"></div><div class="tools"><button id="nbtn" aria-label="夜モード">🌙 夜</button><button id="gear" aria-label="設定">設定</button></div></section>
+  <section class="clock"><div id="time">--:--</div><div id="date"></div><div class="tools"><button id="alarmBtn" aria-label="アラーム設定">⏰ アラーム</button><button id="nbtn" aria-label="夜モード">🌙 夜</button><button id="gear" aria-label="設定">設定</button></div></section>
   <div class="col">
     <section><h2>今日からの予定</h2><ul id="cal"></ul></section>
     <section><h2 id="nwh">ニュース</h2><ul id="news"></ul></section>
@@ -170,6 +170,7 @@ h2{margin-bottom:14px}
   </div>
   <section class="st"><h2 id="sth">運行情報</h2><ul id="st"></ul><div class="sthint">※Yahoo!路線情報の掲載内容を表示します。情報は取得時点のもので、実際の運行状況と異なる場合があります。</div></section>
 </main>
+<button type="button" id="alarmUnlock" hidden>アラーム音を有効にする</button><button type="button" id="alarmStop" hidden>アラームを止める</button>
 
 <dialog id="dlg"><form method="dialog" id="f">
   <h2>設定</h2>
@@ -209,6 +210,24 @@ h2{margin-bottom:14px}
   <div class="row"><button type="button" class="pr2" id="tset">この日時にする</button><button type="button" class="pr2" id="treset">元に戻す</button></div>
   <button class="pr">保存して反映</button>
 </form></dialog>
+<dialog id="alarmDlg">
+  <form method="dialog">
+    <h2>アラーム</h2>
+    <p id="alarmStatus" class="alarm-status">共有先に接続していません。</p>
+    <label for="alarmKey">共有コード</label>
+    <input id="alarmKey" type="password" autocomplete="off" placeholder="Cloudflareに登録したコード">
+    <label for="alarmAt">鳴らす日時</label>
+    <input id="alarmAt" type="datetime-local">
+    <label for="alarmLabel">アラーム名</label>
+    <input id="alarmLabel" type="text" maxlength="60" value="アラーム">
+    <div class="row">
+      <button type="button" class="pr2" id="alarmSave">この時刻に設定</button>
+      <button type="button" class="pr2" id="alarmClear">設定を解除</button>
+    </div>
+    <button type="button" class="pr2 alarm-receiver" id="alarmReceiver">この画面で鳴らす（音を有効化）</button><button type="button" class="pr2 alarm-receiver" id="alarmDisable">この画面では鳴らさない（スマホ側）</button>
+    <button class="pr">閉じる</button>
+  </form>
+</dialog>
 
 <script>
 const DEF={place:"東京",ics:"",rss:"https://www.nhk.or.jp/rss/news/cat0.xml",station:"鉄道博物館",d1:"大宮方面",d2:"内宿方面",d1w:"05:44 05:54 06:04 06:14 06:24 06:34 06:39 06:44 06:49 06:54 06:59 07:04 07:09 07:14 07:19 07:24 07:29 07:34 07:39 07:44 07:49 07:54 07:59 08:04 08:09 08:14 08:19 08:24 08:29 08:34 08:44 08:54 09:04 09:14 09:24 09:34 09:44 09:54 10:04 10:14 10:24 10:34 10:44 10:54 11:09 11:24 11:39 11:54 12:09 12:24 12:39 12:54 13:09 13:24 13:39 13:54 14:09 14:24 14:39 14:54 15:04 15:14 15:24 15:34 15:44 15:54 16:04 16:14 16:24 16:34 16:44 16:54 17:04 17:14 17:24 17:34 17:44 17:54 17:59 18:04 18:14 18:19 18:24 18:34 18:39 18:44 18:54 18:59 19:04 19:14 19:19 19:24 19:34 19:39 19:44 19:54 20:04 20:14 20:24 20:34 20:44 20:54 21:04 21:14 21:24 21:34 21:44 21:54 22:04 22:14 22:29 22:44 22:59 23:14 23:29 23:44 23:59",d1h:"05:51 06:04 06:14 06:24 06:34 06:44 06:54 07:04 07:14 07:24 07:34 07:44 07:54 08:04 08:14 08:24 08:34 08:44 08:54 09:04 09:14 09:24 09:34 09:44 09:54 10:04 10:14 10:24 10:34 10:44 10:54 11:09 11:24 11:39 11:54 12:09 12:24 12:34 12:44 12:54 13:04 13:14 13:24 13:34 13:44 13:54 14:04 14:14 14:24 14:34 14:44 14:54 15:04 15:14 15:24 15:34 15:44 15:54 16:04 16:14 16:24 16:34 16:44 16:54 17:04 17:14 17:24 17:34 17:44 17:54 18:04 18:14 18:24 18:34 18:44 18:54 19:04 19:14 19:24 19:34 19:44 19:59 20:14 20:29 20:44 20:59 21:14 21:29 21:44 21:59 22:19 22:39 22:59 23:19 23:39 23:59",d2w:"05:53 06:03 06:13 06:23 06:33 06:43 06:48 06:53 06:58 07:03 07:08 07:13 07:18 07:23 07:28 07:33 07:38 07:43 07:48 07:53 07:58 08:03 08:08 08:13 08:18 08:23 08:28 08:33 08:38 08:43 08:53 09:03 09:13 09:23 09:33 09:43 09:53 10:03 10:13 10:23 10:33 10:43 10:53 11:03 11:18 11:33 11:48 12:03 12:18 12:33 12:48 13:03 13:18 13:33 13:48 14:03 14:18 14:33 14:48 15:03 15:13 15:23 15:33 15:43 15:53 16:03 16:13 16:23 16:33 16:43 16:53 17:03 17:13 17:23 17:33 17:43 17:53 18:03 18:08 18:13 18:23 18:28 18:33 18:43 18:48 18:53 19:03 19:08 19:13 19:23 19:28 19:33 19:43 19:48 19:53 20:03 20:13 20:23 20:33 20:43 20:53 21:03 21:13 21:23 21:33 21:43 21:53 22:03 22:13 22:23 22:38 22:53 23:08 23:23 23:38 23:53 24:08",d2h:"06:03 06:13 06:23 06:33 06:43 06:53 07:03 07:13 07:23 07:33 07:43 07:53 08:03 08:13 08:23 08:33 08:43 08:53 09:03 09:13 09:23 09:33 09:43 09:53 10:03 10:13 10:23 10:33 10:43 10:53 11:03 11:18 11:33 11:48 12:03 12:18 12:33 12:43 12:53 13:03 13:13 13:23 13:33 13:43 13:53 14:03 14:13 14:23 14:33 14:43 14:53 15:03 15:13 15:23 15:33 15:43 15:53 16:03 16:13 16:23 16:33 16:43 16:53 17:03 17:13 17:23 17:33 17:43 17:53 18:03 18:13 18:23 18:33 18:43 18:53 19:03 19:13 19:23 19:33 19:43 19:53 20:08 20:23 20:38 20:53 21:08 21:23 21:38 21:53 22:08 22:28 22:48 23:08 23:28 23:48 24:08",mode:"auto",s1:"",s2:"",s3:"",s4:"",s5:"",s6:"",z:"1.15",nightDim:"50",lines:"埼玉新都市交通"};
@@ -219,6 +238,18 @@ const px=u=>"/api/proxy?url="+encodeURIComponent(u.replace(/^webcal:/i,"https:")
 const p2=n=>String(n).padStart(2,"0");
 let OFF=0;const cur=()=>new Date(Date.now()+OFF);
 const WD=["日","月","火","水","木","金","土"];
+let currentAlarm=null,alarmBusy=false,alarmAudio=null,alarmTimer=null,ringingAlarmId="",alarmReceiverEnabled=false,alarmAudioUnlocked=false;
+try{alarmReceiverEnabled=localStorage.getItem("sd_alarm_receiver")==="1"}catch{}if(alarmReceiverEnabled)$("alarmUnlock").hidden=false;
+function savedAlarmKey(){try{return localStorage.getItem("sd_alarm_key")||""}catch{return ""}}
+function alarmStatus(message,error=false){const box=$("alarmStatus");if(box){box.textContent=message;box.classList.toggle("error",error)}}
+async function alarmRequest(method="GET",body){const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key)throw Error("共有コードを入力してください。");const opts={method,headers:{Authorization:"Bearer "+key}};if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}let res;try{res=await fetch("/api/alarm",opts)}catch{throw Error("アラーム共有はCloudflare Pagesの公開URLで利用できます。スマホと画面の両方で同じURLを開いてください。")}let data={};try{data=await res.json()}catch{}if(!res.ok)throw Error(data.error||("アラーム共有APIに接続できません（HTTP "+res.status+"）。"));return data}
+function localAlarmDate(ms){return new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit"})}
+function alarmBeep(){if(!alarmAudio)return;try{if(alarmAudio.state==="suspended")alarmAudio.resume();const osc=alarmAudio.createOscillator(),gain=alarmAudio.createGain(),now=alarmAudio.currentTime;osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.16,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+.42);osc.connect(gain);gain.connect(alarmAudio.destination);osc.start(now);osc.stop(now+.44)}catch{}}
+function startAlarmSound(id){ringingAlarmId=id||"";if(!alarmAudio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;alarmAudio=new AC()}alarmAudio.resume();$("alarmStop").hidden=false;alarmBeep();clearInterval(alarmTimer);alarmTimer=setInterval(alarmBeep,1100)}
+function stopAlarmSound(){clearInterval(alarmTimer);alarmTimer=null;ringingAlarmId="";$("alarmStop").hidden=true}
+function showAlarmState(){if(currentAlarm&&ringingAlarmId===currentAlarm.id){alarmStatus(currentAlarm.label+" のアラームが鳴っています。")}else if(currentAlarm&&currentAlarm.at>Date.now()){alarmStatus("設定中: "+currentAlarm.label+" — "+localAlarmDate(currentAlarm.at)+(alarmReceiverEnabled?" / この画面で鳴ります":" / この画面は鳴らしません"))}else if(currentAlarm){alarmStatus("前回のアラーム: "+localAlarmDate(currentAlarm.at))}else alarmStatus(alarmReceiverEnabled?"アラームは設定されていません。この画面で鳴る設定です。":"アラームは設定されていません。共有コードを入力してください。")}
+async function syncAlarm(){if(alarmBusy||!($("alarmKey").value.trim()||savedAlarmKey()))return;alarmBusy=true;try{const data=await alarmRequest("GET");currentAlarm=data.alarm||null;if(ringingAlarmId&&(!currentAlarm||currentAlarm.id!==ringingAlarmId))stopAlarmSound();showAlarmState();if(alarmReceiverEnabled&&currentAlarm&&Date.now()>=currentAlarm.at&&Date.now()-currentAlarm.at<180000){let fired="";try{fired=localStorage.getItem("sd_alarm_fired")||""}catch{}if(fired!==currentAlarm.id){if(!alarmAudioUnlocked){$("alarmUnlock").hidden=false;alarmStatus(currentAlarm.label+" の時刻です。画面で音を有効にしてください。")}else{try{localStorage.setItem("sd_alarm_fired",currentAlarm.id)}catch{}startAlarmSound(currentAlarm.id);alarmStatus(currentAlarm.label+" の時刻です。アラームが鳴っています。")}}}}catch(e){if($("alarmDlg").open)alarmStatus(e.message,true)}finally{alarmBusy=false}}
+function openAlarmDialog(){const key=savedAlarmKey();$("alarmKey").value=key;if(!currentAlarm){const d=new Date(Date.now()+10*60000);$("alarmAt").value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}else{$("alarmAt").value=new Date(currentAlarm.at-new Date(currentAlarm.at).getTimezoneOffset()*60000).toISOString().slice(0,16);$("alarmLabel").value=currentAlarm.label||"アラーム"}$("alarmDlg").showModal();if(key)syncAlarm();else alarmStatus("共有コードを入力すると、スマホと画面でアラームを共有できます。")}
 
 function tick(){autoRelease();renderSch();const n=cur();$("time").replaceChildren(document.createTextNode(p2(n.getHours())+":"+p2(n.getMinutes())),el("span","sec",":"+p2(n.getSeconds())));
  $("date").textContent=`${n.getMonth()+1}月${n.getDate()}日(${WD[n.getDay()]})`+"";
@@ -422,7 +453,15 @@ function autoRelease(){if(!document.body.classList.contains("night"))return;
  const n=cur(),b=new Date(n.getFullYear(),n.getMonth(),n.getDate(),6,0,0);if(n<b)b.setDate(b.getDate()-1);
  let at=0;try{at=+localStorage.getItem("sd_night_at")||0}catch{}
  if(at<b.getTime())setNight(false)}
-$("nbtn").onclick=()=>setNight(!document.body.classList.contains("night"));
+$("alarmBtn").onclick=openAlarmDialog;
+async function activateAlarmReceiver(){const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("Cloudflareに設定した共有コードを入力してください。",true);return}try{localStorage.setItem("sd_alarm_key",key);const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("このブラウザーは音声再生に対応していません。");if(!alarmAudio)alarmAudio=new AC();await alarmAudio.resume();alarmAudioUnlocked=true;alarmReceiverEnabled=true;localStorage.setItem("sd_alarm_receiver","1");$("alarmUnlock").hidden=true;alarmBeep();await syncAlarm();showAlarmState()}catch(e){alarmStatus(e.message,true)}}
+$("alarmReceiver").onclick=activateAlarmReceiver;
+$("alarmUnlock").onclick=()=>{openAlarmDialog();activateAlarmReceiver()};
+$("alarmDisable").onclick=()=>{alarmReceiverEnabled=false;alarmAudioUnlocked=false;$("alarmUnlock").hidden=true;try{localStorage.setItem("sd_alarm_receiver","0")}catch{}stopAlarmSound();showAlarmState()};
+$("alarmSave").onclick=async()=>{const key=$("alarmKey").value.trim();if(!key){alarmStatus("共有コードを入力してください。",true);return}const at=Date.parse($("alarmAt").value);if(!Number.isFinite(at)||at<=Date.now()){alarmStatus("現在より後の日時を選んでください。",true);return}try{localStorage.setItem("sd_alarm_key",key);const id=window.crypto&&crypto.randomUUID?crypto.randomUUID():"alarm-"+Date.now()+"-"+Math.random().toString(36).slice(2);const data=await alarmRequest("POST",{alarm:{id,at,label:$("alarmLabel").value.trim()||"アラーム"}});currentAlarm=data.alarm;showAlarmState()}catch(e){alarmStatus(e.message,true)}};
+$("alarmClear").onclick=async()=>{try{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}localStorage.setItem("sd_alarm_key",key);await alarmRequest("DELETE");currentAlarm=null;stopAlarmSound();showAlarmState()}catch(e){alarmStatus(e.message,true)}};
+$("alarmStop").onclick=stopAlarmSound;
+setInterval(syncAlarm,5000);$("nbtn").onclick=()=>setNight(!document.body.classList.contains("night"));
 {let nv=false;try{nv=localStorage.getItem("sd_night")=="1"}catch{}setNight(nv,true)}
 setInterval(()=>{const r=()=>Math.round(Math.random()*16-8);document.querySelector("main").style.transform=`translate(${r()}px,${r()}px)`},3e5);
 status();setInterval(status,6e4);
