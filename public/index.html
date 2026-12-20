@@ -85,7 +85,7 @@ body.night .wx .ic,body.night .wi,body.night .rail-code-image{filter:brightness(
 .off{font-size:calc(26px*var(--z));line-height:1.4;color:var(--mu)}
 dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(640px,94vw);max-height:92vh;overflow:auto}
 dialog::backdrop{background:#000a}#alarmDlg{width:min(440px,94vw)}#alarmDlg form{display:grid;gap:4px}#alarmDlg h2{margin-bottom:4px}#alarmDlg .alarm-status{min-height:2.8em;background:var(--bg);color:var(--mu);border-radius:10px;padding:9px 11px;font-size:14px}#alarmDlg .alarm-status.error{color:var(--hol)}#alarmUnlock,#alarmStop{position:fixed;z-index:9998;right:18px;bottom:18px;background:#c9233a;color:#fff;border:2px solid #fff;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;box-shadow:0 6px 24px #0008}
-#alarmSwipe{position:relative;overflow:hidden;border-radius:12px;background:#e53945;touch-action:pan-y}#alarmSwipe[hidden]{display:none}#alarmSwipe .alarm-delete{position:absolute;inset:0 0 0 auto;width:78px;border:0;border-radius:0;background:#e53945;color:white;font-size:22px;cursor:pointer}#alarmSwipe .alarm-swipe-face{position:relative;z-index:1;min-height:58px;padding:12px 14px;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateX(0);transition:transform .18s ease;touch-action:pan-y}#alarmSwipe.open .alarm-swipe-face{transform:translateX(-78px)}#alarmSwipe .alarm-swipe-hint{font-size:12px;color:var(--mu);white-space:nowrap}
+#alarmSwipe{position:relative;overflow:hidden;border-radius:12px;background:#e53945;touch-action:pan-y}#alarmSwipe[hidden]{display:none}#alarmSwipe .alarm-delete{position:absolute;inset:0 0 0 auto;width:78px;border:0;border-radius:0;background:#e53945;color:white;font-size:22px;cursor:pointer}#alarmSwipe .alarm-swipe-face{position:relative;z-index:1;min-height:58px;padding:12px 14px;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateX(0);transition:transform .18s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}#alarmSwipe.open .alarm-swipe-face{transform:translateX(-78px)}#alarmSwipe.dragging .alarm-swipe-face{transition:none}#alarmSwipe .alarm-swipe-hint{font-size:12px;color:var(--mu);white-space:nowrap}
 label{display:block;font-size:14px;color:var(--mu);margin:12px 0 4px}
 input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
 textarea{height:70px}
@@ -169,6 +169,66 @@ h2{margin-bottom:14px}
  #alarmSwipe{margin-top:8px}
  #alarmSwipe .alarm-swipe-face{min-height:64px}
  #alarmDlg form>button.pr:last-child{margin-top:8px;background:transparent;color:var(--mu);border:1px solid var(--line)}
+}
+/* 小型タブレット横向き: 画面内に収め、狭い時刻表の重なりを防ぐ */
+@media (min-width:600px) and (max-width:1000px) and (orientation:landscape){
+ html{--z:.84!important}
+ body{padding:8px}
+ main{gap:8px}
+ .col{gap:8px}
+ section{padding:10px 12px;border-radius:14px}
+ .clock{min-height:62px;padding:2px 4px 4px;gap:6px 14px}
+ #time{font-size:clamp(48px,8vw,68px)}
+ #date{font-size:clamp(18px,3vw,24px)}
+ .tools{gap:6px}
+ #gear,#nbtn,#alarmBtn{padding:7px 9px}
+ h2{font-size:16px;margin-bottom:7px}
+ #cal li{font-size:17px;padding:3px 0;align-items:flex-start;gap:7px}
+ .dd{min-width:68px;font-size:14px;padding-top:2px}
+ .ev b{min-width:48px;margin-right:7px}
+ #cal li span:last-child{-webkit-line-clamp:2;line-clamp:2;white-space:normal}
+ .lt{font-size:18px;line-height:1.2;-webkit-line-clamp:2;-webkit-box-orient:vertical;display:-webkit-box;overflow:hidden}
+ .ld{display:none}
+ #news li.sm{font-size:15px;padding-left:10px}
+ .wx{gap:12px}
+ .wx .ic{font-size:42px}
+ .wx .big{font-size:46px}
+ .wx b{font-size:20px}
+ .wx small{font-size:14px}
+ .days{gap:6px;margin-top:6px}
+ .days div{padding:5px 3px;font-size:13px;border-radius:9px}
+ .days b{font-size:16px}
+ .col>.row2{gap:8px;grid-template-columns:minmax(0,1.55fr) minmax(125px,1fr)}
+ .row2>section{padding:8px 9px}
+ .departure-board{padding:7px}
+ .db-head{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;padding-bottom:5px}
+ .db-brand{width:100%;max-width:165px;height:26px;min-width:0}
+ .db-direction{grid-column:2;justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:0;min-width:0;margin:0;text-align:right}
+ .db-direction strong{font-size:13px;white-space:normal;text-align:right}
+ .db-direction small{font-size:9px;white-space:normal}
+ .db-row{grid-template-columns:38px minmax(48px,1fr) auto auto;gap:4px;padding:3px 2px}
+ .db-label{font-size:11px}
+ .db-time{font-size:19px}
+ .db-destination{font-size:10px}
+ .db-destination small{font-size:8px}
+ .db-count{font-size:9px;min-width:34px}
+ .sc h2{font-size:14px}
+ #sch{gap:3px}
+ .pc{font-size:14px;padding:2px 5px;gap:5px}
+ .pc i{font-size:12px;min-width:26px}
+ .tm{font-size:19px}
+ .tt{font-size:23px}
+ .st{padding:9px 12px}
+ #st{grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px}
+ #st li{min-height:72px;border-radius:10px}
+ .rail-top{min-height:38px;padding:6px 8px;gap:7px}
+ .rail-code-image{width:28px;height:28px;flex-basis:28px}
+ .rail-name{font-size:14px}
+ .rail-body{padding:6px 8px 8px;gap:4px}
+ .rail-state{font-size:14px}
+ .rail-mark{font-size:16px}
+ .rail-detail{font-size:10px}
+ .sthint{font-size:10px;margin-top:6px}
 }
 </style>
 </head>
@@ -266,9 +326,9 @@ function localAlarmDate(ms){return new Date(ms).toLocaleString("ja-JP",{month:"n
 function alarmBeep(){if(!alarmAudio)return;try{if(alarmAudio.state==="suspended")alarmAudio.resume();const osc=alarmAudio.createOscillator(),gain=alarmAudio.createGain(),now=alarmAudio.currentTime;osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.16,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+.42);osc.connect(gain);gain.connect(alarmAudio.destination);osc.start(now);osc.stop(now+.44)}catch{}}
 function startAlarmSound(id){ringingAlarmId=id||"";if(!alarmAudio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;alarmAudio=new AC()}alarmAudio.resume();$("alarmStop").hidden=false;alarmBeep();clearInterval(alarmTimer);alarmTimer=setInterval(alarmBeep,1100)}
 function stopAlarmSound(){clearInterval(alarmTimer);alarmTimer=null;ringingAlarmId="";$("alarmStop").hidden=true}
-function showAlarmState(){const item=$("alarmSwipe"),itemText=$("alarmItemText"),receiver=$("alarmReceiver");if(item)item.hidden=!currentAlarm;if(currentAlarm&&itemText)itemText.textContent=(currentAlarm.label||"アラーム")+" · "+localAlarmDate(currentAlarm.at);if(receiver){receiver.textContent="この画面で鳴らす："+(alarmReceiverEnabled?"ON":"OFF");receiver.setAttribute("aria-pressed",alarmReceiverEnabled?"true":"false")}if(currentAlarm&&ringingAlarmId===currentAlarm.id){alarmStatus(currentAlarm.label+" のアラームが鳴っています。")}else if(currentAlarm&&currentAlarm.at>Date.now()){alarmStatus("設定中のアラームがあります。"+(alarmReceiverEnabled?" この画面で鳴ります。":" この画面ではまだ音が有効になっていません。"))}else if(currentAlarm){alarmStatus("前回のアラーム: "+localAlarmDate(currentAlarm.at))}else alarmStatus("アラームは設定されていません。");drawCal()}
+function showAlarmState(){const item=$("alarmSwipe"),itemText=$("alarmItemText"),receiver=$("alarmReceiver"),active=currentAlarm&&currentAlarm.at>Date.now();if(item)item.hidden=!active;if(active&&itemText)itemText.textContent=(currentAlarm.label||"アラーム")+" · "+localAlarmDate(currentAlarm.at);if(receiver){receiver.textContent="この画面で鳴らす："+(alarmReceiverEnabled?"ON":"OFF");receiver.setAttribute("aria-pressed",alarmReceiverEnabled?"true":"false")}if(currentAlarm&&ringingAlarmId===currentAlarm.id){alarmStatus(currentAlarm.label+" のアラームが鳴っています。")}else if(active){alarmStatus("設定中のアラームがあります。"+(alarmReceiverEnabled?" この画面で鳴ります。":" この画面ではまだ音が有効になっていません。"))}else if(currentAlarm){alarmStatus("前回のアラーム: "+localAlarmDate(currentAlarm.at))}else alarmStatus("アラームは設定されていません。");drawCal()}
 async function syncAlarm(){if(alarmBusy||!($("alarmKey").value.trim()||savedAlarmKey()))return;alarmBusy=true;try{const data=await alarmRequest("GET");currentAlarm=data.alarm||null;if(ringingAlarmId&&(!currentAlarm||currentAlarm.id!==ringingAlarmId))stopAlarmSound();showAlarmState();if(alarmReceiverEnabled&&currentAlarm&&Date.now()>=currentAlarm.at&&Date.now()-currentAlarm.at<180000){let fired="";try{fired=localStorage.getItem("sd_alarm_fired")||""}catch{}if(fired!==currentAlarm.id){if(!alarmAudioUnlocked){$("alarmUnlock").hidden=false;alarmStatus(currentAlarm.label+" の時刻です。画面で音を有効にしてください。")}else{try{localStorage.setItem("sd_alarm_fired",currentAlarm.id)}catch{}startAlarmSound(currentAlarm.id);alarmStatus(currentAlarm.label+" の時刻です。アラームが鳴っています。")}}}}catch(e){if($("alarmDlg").open)alarmStatus(e.message,true)}finally{alarmBusy=false}}
-function openAlarmDialog(){const key=savedAlarmKey();$("alarmKey").value=key;if(!currentAlarm){const d=new Date(Date.now()+10*60000);$("alarmAt").value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}else{$("alarmAt").value=new Date(currentAlarm.at-new Date(currentAlarm.at).getTimezoneOffset()*60000).toISOString().slice(0,16);$("alarmLabel").value=currentAlarm.label||"アラーム"}$("alarmDlg").showModal();if(key)syncAlarm();else alarmStatus("共有コードを入力すると、スマホと画面でアラームを共有できます。")}
+function openAlarmDialog(){const key=savedAlarmKey();$("alarmKey").value=key;const active=currentAlarm&&currentAlarm.at>Date.now();if(!active){const d=new Date(Date.now()+10*60000);$("alarmAt").value=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);$("alarmLabel").value="アラーム"}else{$("alarmAt").value=new Date(currentAlarm.at-new Date(currentAlarm.at).getTimezoneOffset()*60000).toISOString().slice(0,16);$("alarmLabel").value=currentAlarm.label||"アラーム"}$("alarmDlg").showModal();if(key)syncAlarm();else alarmStatus("共有コードを入力すると、スマホと画面でアラームを共有できます。")}
 
 function tick(){autoRelease();renderSch();const n=cur();$("time").replaceChildren(document.createTextNode(p2(n.getHours())+":"+p2(n.getMinutes())),el("span","sec",":"+p2(n.getSeconds())));
  $("date").textContent=`${n.getMonth()+1}月${n.getDate()}日(${WD[n.getDay()]})`+"";
@@ -480,9 +540,9 @@ $("alarmUnlock").onclick=()=>{openAlarmDialog();activateAlarmReceiver()};
 $("alarmReceiver").onclick=async()=>{if(alarmReceiverEnabled){alarmReceiverEnabled=false;alarmAudioUnlocked=false;$("alarmUnlock").hidden=true;try{localStorage.setItem("sd_alarm_receiver","0")}catch{}stopAlarmSound();showAlarmState();return}await activateAlarmReceiver()};
 $("alarmSave").onclick=async()=>{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}const at=Date.parse($("alarmAt").value);if(!Number.isFinite(at)||at<=Date.now()){alarmStatus("現在より後の日時を選んでください。",true);return}try{localStorage.setItem("sd_alarm_key",key);const id=window.crypto&&crypto.randomUUID?crypto.randomUUID():"alarm-"+Date.now()+"-"+Math.random().toString(36).slice(2);const data=await alarmRequest("POST",{alarm:{id,at,label:$("alarmLabel").value.trim()||"アラーム"}});currentAlarm=data.alarm;showAlarmState()}catch(e){alarmStatus(e.message,true)}};
 $("alarmClear").onclick=async()=>{try{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}localStorage.setItem("sd_alarm_key",key);await alarmRequest("DELETE");currentAlarm=null;stopAlarmSound();showAlarmState()}catch(e){alarmStatus(e.message,true)}};
-{let x0=null,dx=0,didSwipe=false;const face=$("alarmSwipeFace"),wrap=$("alarmSwipe");face.addEventListener("pointerdown",e=>{x0=e.clientX;dx=0;didSwipe=false;face.setPointerCapture(e.pointerId)});face.addEventListener("pointermove",e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>8)didSwipe=true;if(dx<0)face.style.transform=`translateX(${Math.max(-78,dx)}px)`});face.addEventListener("pointerup",()=>{if(x0===null)return;if(didSwipe)wrap.classList.toggle("open",dx<-35);face.style.transform="";x0=null});face.addEventListener("pointercancel",()=>{x0=null;face.style.transform=""});face.addEventListener("click",()=>{if(!didSwipe&&wrap.classList.contains("open"))wrap.classList.remove("open");didSwipe=false})}
+{let x0=null,y0=null,dx=0,didSwipe=false;const face=$("alarmSwipeFace"),wrap=$("alarmSwipe");const start=(x,y)=>{x0=x;y0=y;dx=0;didSwipe=false};const move=(x,y,prevent)=>{if(x0===null)return;dx=x-x0;const dy=y-y0;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){didSwipe=true;wrap.classList.add("dragging");if(prevent)prevent();face.style.transform=`translateX(${Math.max(-78,Math.min(0,dx))}px)`}};const end=()=>{if(x0===null)return;wrap.classList.remove("dragging");if(didSwipe)wrap.classList.toggle("open",dx<-35);face.style.transform="";x0=null;y0=null};face.addEventListener("touchstart",e=>{const t=e.changedTouches[0];start(t.clientX,t.clientY)},{passive:true});face.addEventListener("touchmove",e=>{const t=e.changedTouches[0];move(t.clientX,t.clientY,()=>e.preventDefault())},{passive:false});face.addEventListener("touchend",end,{passive:true});face.addEventListener("touchcancel",end,{passive:true});face.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;start(e.clientX,e.clientY);face.setPointerCapture(e.pointerId)});face.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;move(e.clientX,e.clientY)});face.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")end()});face.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")end()});face.addEventListener("click",()=>{if(!didSwipe&&wrap.classList.contains("open"))wrap.classList.remove("open");didSwipe=false})}
 $("alarmStop").onclick=stopAlarmSound;
-setInterval(syncAlarm,5000);$("nbtn").onclick=()=>setNight(!document.body.classList.contains("night"));
+syncAlarm();setInterval(syncAlarm,5000);$("nbtn").onclick=()=>setNight(!document.body.classList.contains("night"));
 {let nv=false;try{nv=localStorage.getItem("sd_night")=="1"}catch{}setNight(nv,true)}
 setInterval(()=>{const r=()=>Math.round(Math.random()*16-8);document.querySelector("main").style.transform=`translate(${r()}px,${r()}px)`},3e5);
 status();setInterval(status,6e4);
