@@ -70,7 +70,7 @@ async function alarm(request, env) {
   }
 
   if (request.method === "GET") {
-    const current = await env.ALARM_KV.get("current-alarm", "json");
+    const current = await env.ALARM_KV.get("current-alarm", { type: "json", cacheTtl: 30 });
     return json({ alarm: current || null });
   }
 
