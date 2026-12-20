@@ -5,5 +5,11 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "kv_namespaces": [
+    {
+      "binding": "ALARM_KV",
+      "id": "a799d78ef43f4a268214c2e8138c18a3"
+    }
+  ]
 }
