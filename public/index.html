@@ -86,6 +86,7 @@ body.night .wx .ic,body.night .wi,body.night .rail-code-image{filter:brightness(
 dialog{background:var(--panel);color:var(--tx);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(640px,94vw);max-height:92vh;overflow:auto}
 dialog::backdrop{background:#000a}#alarmDlg{width:min(440px,94vw)}#alarmDlg form{display:grid;gap:4px}#alarmDlg h2{margin-bottom:4px}#alarmDlg .alarm-status{min-height:2.8em;background:var(--bg);color:var(--mu);border-radius:10px;padding:9px 11px;font-size:14px}#alarmDlg .alarm-status.error{color:var(--hol)}#alarmUnlock,#alarmStop{position:fixed;z-index:9998;right:18px;bottom:18px;background:#c9233a;color:#fff;border:2px solid #fff;border-radius:14px;padding:14px 20px;font:inherit;font-weight:800;box-shadow:0 6px 24px #0008}
 #alarmSwipe{position:relative;overflow:hidden;border-radius:12px;background:#e53945;touch-action:pan-y}#alarmSwipe[hidden]{display:none}#alarmSwipe .alarm-delete{position:absolute;inset:0 0 0 auto;width:78px;border:0;border-radius:0;background:#e53945;color:white;font-size:22px;cursor:pointer}#alarmSwipe .alarm-swipe-face{position:relative;z-index:1;min-height:58px;padding:12px 14px;background:var(--bg);color:var(--tx);display:flex;align-items:center;justify-content:space-between;gap:12px;transform:translateX(0);transition:transform .18s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}#alarmSwipe.open .alarm-swipe-face{transform:translateX(-78px)}#alarmSwipe.dragging .alarm-swipe-face{transition:none}#alarmSwipe .alarm-swipe-hint{font-size:12px;color:var(--mu);white-space:nowrap}
+#alarmVolumeRow{display:flex;align-items:center;gap:12px;margin-top:4px}#alarmVolumeRow label{margin:0;flex:0 0 auto}#alarmVolume{flex:1;min-width:0;accent-color:var(--hi)}#alarmVolumeValue{min-width:3.5em;text-align:right;color:var(--hi);font-variant-numeric:tabular-nums}#alarmMathDlg{width:min(380px,92vw);padding:24px}#alarmMathDlg form{display:grid;gap:10px}#alarmMathQuestion{font-size:32px;font-weight:700;text-align:center;padding:12px;color:var(--hi)}#alarmMathError{min-height:1.4em;color:var(--hol);text-align:center}#alarmMathAnswer{font-size:24px;text-align:center}
 label{display:block;font-size:14px;color:var(--mu);margin:12px 0 4px}
 input,textarea,select{width:100%;background:var(--bg);color:var(--tx);border:1px solid var(--line);border-radius:10px;padding:10px;font:inherit;font-size:16px}
 textarea{height:70px}
@@ -163,6 +164,7 @@ h2{margin-bottom:14px}
  #alarmDlg label{font-size:15px;margin:12px 0 2px}
  #alarmDlg input{min-height:54px;padding:12px 14px;font-size:18px;border-radius:14px}
  #alarmDlg #alarmAt{font-size:22px;font-variant-numeric:tabular-nums}
+ #alarmDlg #alarmVolume{min-height:38px;padding:0;font-size:16px}
  #alarmDlg button.pr2,#alarmDlg button.pr{width:100%;min-height:54px;margin-top:10px;border-radius:15px;font-size:17px}
  #alarmDlg #alarmSave{position:sticky;bottom:calc(8px + env(safe-area-inset-bottom));z-index:3;background:var(--hi);color:#08201d;border:0;box-shadow:0 6px 22px #0005}
  #alarmDlg #alarmReceiver{margin-top:2px}
@@ -298,6 +300,7 @@ h2{margin-bottom:14px}
     <input id="alarmAt" type="datetime-local">
     <label for="alarmLabel">アラーム名</label>
     <input id="alarmLabel" type="text" maxlength="60" value="アラーム">
+    <div id="alarmVolumeRow"><label for="alarmVolume">音量</label><input id="alarmVolume" type="range" min="0" max="100" step="1" value="65"><output id="alarmVolumeValue">65%</output></div>
     <button type="button" class="pr2" id="alarmSave">この時刻に設定</button>
     <button type="button" class="pr2 alarm-receiver" id="alarmReceiver" aria-pressed="false">この画面で鳴らす：OFF</button>
     <div id="alarmSwipe" hidden>
@@ -305,6 +308,16 @@ h2{margin-bottom:14px}
       <div class="alarm-swipe-face" id="alarmSwipeFace"><span id="alarmItemText"></span><span class="alarm-swipe-hint">左にスワイプで解除</span></div>
     </div>
     <button class="pr">閉じる</button>
+  </form>
+</dialog>
+<dialog id="alarmMathDlg">
+  <form method="dialog">
+    <h2>計算してアラームを止める</h2>
+    <p id="alarmMathQuestion"></p>
+    <label for="alarmMathAnswer">答え</label>
+    <input id="alarmMathAnswer" type="number" inputmode="numeric" autocomplete="off">
+    <p id="alarmMathError" aria-live="polite"></p>
+    <button type="button" class="pr" id="alarmMathCheck">正解して停止</button>
   </form>
 </dialog>
 
@@ -317,13 +330,17 @@ const px=u=>"/api/proxy?url="+encodeURIComponent(u.replace(/^webcal:/i,"https:")
 const p2=n=>String(n).padStart(2,"0");
 let OFF=0;const cur=()=>new Date(Date.now()+OFF);
 const WD=["日","月","火","水","木","金","土"];
-let currentAlarm=null,alarmBusy=false,alarmAudio=null,alarmTimer=null,ringingAlarmId="",alarmReceiverEnabled=false,alarmAudioUnlocked=false;
+let currentAlarm=null,alarmBusy=false,alarmAudio=null,alarmTimer=null,ringingAlarmId="",alarmReceiverEnabled=false,alarmAudioUnlocked=false,alarmVolume=.65,alarmStopAction=null,alarmMathExpected=0;
+try{const v=Number(localStorage.getItem("sd_alarm_volume"));if(Number.isFinite(v)&&v>=0&&v<=1)alarmVolume=v}catch{}
+$("alarmVolume").value=String(Math.round(alarmVolume*100));$("alarmVolumeValue").value=Math.round(alarmVolume*100)+"%";
 try{alarmReceiverEnabled=localStorage.getItem("sd_alarm_receiver")==="1"}catch{}if(alarmReceiverEnabled)$("alarmUnlock").hidden=false;
 function savedAlarmKey(){try{return localStorage.getItem("sd_alarm_key")||""}catch{return ""}}
 function alarmStatus(message,error=false){const box=$("alarmStatus");if(box){box.textContent=message;box.classList.toggle("error",error)}}
 async function alarmRequest(method="GET",body){const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key)throw Error("共有コードを入力してください。");const opts={method,headers:{Authorization:"Bearer "+key}};if(body){opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(body)}let res;try{res=await fetch("/api/alarm",opts)}catch{throw Error("アラーム共有はCloudflare Pagesの公開URLで利用できます。スマホと画面の両方で同じURLを開いてください。")}let data={};try{data=await res.json()}catch{}if(!res.ok)throw Error(data.error||("アラーム共有APIに接続できません（HTTP "+res.status+"）。"));return data}
 function localAlarmDate(ms){return new Date(ms).toLocaleString("ja-JP",{month:"numeric",day:"numeric",weekday:"short",hour:"2-digit",minute:"2-digit"})}
-function alarmBeep(){if(!alarmAudio)return;try{if(alarmAudio.state==="suspended")alarmAudio.resume();const osc=alarmAudio.createOscillator(),gain=alarmAudio.createGain(),now=alarmAudio.currentTime;osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(.16,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+.42);osc.connect(gain);gain.connect(alarmAudio.destination);osc.start(now);osc.stop(now+.44)}catch{}}
+function alarmBeep(){if(!alarmAudio)return;try{if(alarmAudio.state==="suspended")alarmAudio.resume();const osc=alarmAudio.createOscillator(),gain=alarmAudio.createGain(),now=alarmAudio.currentTime,peak=Math.max(.001,alarmVolume);osc.type="sine";osc.frequency.value=880;gain.gain.setValueAtTime(.001,now);gain.gain.exponentialRampToValueAtTime(peak,now+.025);gain.gain.exponentialRampToValueAtTime(.001,now+.42);osc.connect(gain);gain.connect(alarmAudio.destination);osc.start(now);osc.stop(now+.44)}catch{}}
+function askAlarmMath(action){if(!ringingAlarmId){action();return}alarmStopAction=action;const a=12+Math.floor(Math.random()*28),b=7+Math.floor(Math.random()*24);alarmMathExpected=a+b;$("alarmMathQuestion").textContent=a+" + "+b+" = ?";$("alarmMathAnswer").value="";$("alarmMathError").textContent="";$("alarmMathDlg").showModal();setTimeout(()=>$("alarmMathAnswer").focus(),80)}
+function checkAlarmMath(){if(Number($("alarmMathAnswer").value)!==alarmMathExpected){$("alarmMathError").textContent="ちがいます。もう一度計算してください。";$("alarmMathAnswer").select();return}const action=alarmStopAction;alarmStopAction=null;$("alarmMathDlg").close();if(action)action()}
 function startAlarmSound(id){ringingAlarmId=id||"";if(!alarmAudio){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;alarmAudio=new AC()}alarmAudio.resume();$("alarmStop").hidden=false;alarmBeep();clearInterval(alarmTimer);alarmTimer=setInterval(alarmBeep,1100)}
 function stopAlarmSound(){clearInterval(alarmTimer);alarmTimer=null;ringingAlarmId="";$("alarmStop").hidden=true}
 function showAlarmState(){const item=$("alarmSwipe"),itemText=$("alarmItemText"),receiver=$("alarmReceiver"),active=currentAlarm&&currentAlarm.at>Date.now();if(item)item.hidden=!active;if(active&&itemText)itemText.textContent=(currentAlarm.label||"アラーム")+" · "+localAlarmDate(currentAlarm.at);if(receiver){receiver.textContent="この画面で鳴らす："+(alarmReceiverEnabled?"ON":"OFF");receiver.setAttribute("aria-pressed",alarmReceiverEnabled?"true":"false")}if(currentAlarm&&ringingAlarmId===currentAlarm.id){alarmStatus(currentAlarm.label+" のアラームが鳴っています。")}else if(active){alarmStatus("設定中のアラームがあります。"+(alarmReceiverEnabled?" この画面で鳴ります。":" この画面ではまだ音が有効になっていません。"))}else if(currentAlarm){alarmStatus("前回のアラーム: "+localAlarmDate(currentAlarm.at))}else alarmStatus("アラームは設定されていません。");drawCal()}
@@ -537,11 +554,13 @@ function autoRelease(){if(!document.body.classList.contains("night"))return;
 $("alarmBtn").onclick=openAlarmDialog;
 async function activateAlarmReceiver(){const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("Cloudflareに設定した共有コードを入力してください。",true);return false}try{localStorage.setItem("sd_alarm_key",key);const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error("このブラウザーは音声再生に対応していません。");if(!alarmAudio)alarmAudio=new AC();await alarmAudio.resume();alarmAudioUnlocked=true;alarmReceiverEnabled=true;localStorage.setItem("sd_alarm_receiver","1");$("alarmUnlock").hidden=true;alarmBeep();await syncAlarm();showAlarmState();return true}catch(e){alarmStatus(e.message,true);return false}}
 $("alarmUnlock").onclick=()=>{openAlarmDialog();activateAlarmReceiver()};
-$("alarmReceiver").onclick=async()=>{if(alarmReceiverEnabled){alarmReceiverEnabled=false;alarmAudioUnlocked=false;$("alarmUnlock").hidden=true;try{localStorage.setItem("sd_alarm_receiver","0")}catch{}stopAlarmSound();showAlarmState();return}await activateAlarmReceiver()};
+$("alarmReceiver").onclick=async()=>{if(alarmReceiverEnabled){askAlarmMath(()=>{alarmReceiverEnabled=false;alarmAudioUnlocked=false;$("alarmUnlock").hidden=true;try{localStorage.setItem("sd_alarm_receiver","0")}catch{}stopAlarmSound();showAlarmState()});return}await activateAlarmReceiver()};
 $("alarmSave").onclick=async()=>{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}const at=Date.parse($("alarmAt").value);if(!Number.isFinite(at)||at<=Date.now()){alarmStatus("現在より後の日時を選んでください。",true);return}try{localStorage.setItem("sd_alarm_key",key);const id=window.crypto&&crypto.randomUUID?crypto.randomUUID():"alarm-"+Date.now()+"-"+Math.random().toString(36).slice(2);const data=await alarmRequest("POST",{alarm:{id,at,label:$("alarmLabel").value.trim()||"アラーム"}});currentAlarm=data.alarm;showAlarmState()}catch(e){alarmStatus(e.message,true)}};
-$("alarmClear").onclick=async()=>{try{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}localStorage.setItem("sd_alarm_key",key);await alarmRequest("DELETE");currentAlarm=null;stopAlarmSound();showAlarmState()}catch(e){alarmStatus(e.message,true)}};
+$("alarmClear").onclick=()=>askAlarmMath(async()=>{try{const key=$("alarmKey").value.trim()||savedAlarmKey();if(!key){alarmStatus("共有コードを入力してください。",true);return}localStorage.setItem("sd_alarm_key",key);await alarmRequest("DELETE");currentAlarm=null;stopAlarmSound();showAlarmState()}catch(e){alarmStatus(e.message,true)}});
 {let x0=null,y0=null,dx=0,didSwipe=false;const face=$("alarmSwipeFace"),wrap=$("alarmSwipe");const start=(x,y)=>{x0=x;y0=y;dx=0;didSwipe=false};const move=(x,y,prevent)=>{if(x0===null)return;dx=x-x0;const dy=y-y0;if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)){didSwipe=true;wrap.classList.add("dragging");if(prevent)prevent();face.style.transform=`translateX(${Math.max(-78,Math.min(0,dx))}px)`}};const end=()=>{if(x0===null)return;wrap.classList.remove("dragging");if(didSwipe)wrap.classList.toggle("open",dx<-35);face.style.transform="";x0=null;y0=null};face.addEventListener("touchstart",e=>{const t=e.changedTouches[0];start(t.clientX,t.clientY)},{passive:true});face.addEventListener("touchmove",e=>{const t=e.changedTouches[0];move(t.clientX,t.clientY,()=>e.preventDefault())},{passive:false});face.addEventListener("touchend",end,{passive:true});face.addEventListener("touchcancel",end,{passive:true});face.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;start(e.clientX,e.clientY);face.setPointerCapture(e.pointerId)});face.addEventListener("pointermove",e=>{if(e.pointerType==="touch")return;move(e.clientX,e.clientY)});face.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")end()});face.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")end()});face.addEventListener("click",()=>{if(!didSwipe&&wrap.classList.contains("open"))wrap.classList.remove("open");didSwipe=false})}
-$("alarmStop").onclick=stopAlarmSound;
+$("alarmStop").onclick=()=>askAlarmMath(stopAlarmSound);
+$("alarmVolume").addEventListener("input",e=>{alarmVolume=Number(e.target.value)/100;$("alarmVolumeValue").value=e.target.value+"%";try{localStorage.setItem("sd_alarm_volume",String(alarmVolume))}catch{}if(ringingAlarmId)alarmBeep()});
+$("alarmMathCheck").onclick=checkAlarmMath;$("alarmMathAnswer").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkAlarmMath()}});$("alarmMathDlg").addEventListener("cancel",e=>e.preventDefault());$("alarmMathDlg").querySelector("form").addEventListener("submit",e=>e.preventDefault());
 syncAlarm();setInterval(syncAlarm,2000);window.addEventListener("focus",syncAlarm);document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncAlarm()});$("nbtn").onclick=()=>setNight(!document.body.classList.contains("night"));
 {let nv=false;try{nv=localStorage.getItem("sd_night")=="1"}catch{}setNight(nv,true)}
 setInterval(()=>{const r=()=>Math.round(Math.random()*16-8);document.querySelector("main").style.transform=`translate(${r()}px,${r()}px)`},3e5);
