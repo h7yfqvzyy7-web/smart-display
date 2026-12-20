@@ -173,8 +173,8 @@ h2{margin-bottom:14px}
 /* 小型タブレット横向き: 画面内に収め、狭い時刻表の重なりを防ぐ */
 @media (min-width:700px) and (max-width:1100px) and (orientation:landscape) and (max-aspect-ratio:3/2){
  html{--z:.84!important}
- body{padding:8px}
- main{gap:8px}
+ body{padding:8px;display:flex;align-items:center;min-height:100vh;min-height:100svh}
+ main{width:100%;gap:8px}
  .col{gap:8px}
  section{padding:10px 12px;border-radius:14px}
  .clock{min-height:62px;padding:2px 4px 4px;gap:6px 14px}
